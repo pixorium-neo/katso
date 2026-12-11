@@ -1,0 +1,8 @@
+{
+  "_readme": "Shipped defaults. Networks, AMT user, theme and the optional app password are set inside Katso (Settings) and saved per Windows user in %LOCALAPPDATA%\\Katso. Leave Scopes empty here unless you want to pre-seed networks for everyone, e.g. { \"Label\": \"Office\", \"Range\": \"10.0.5.2-10.0.5.254\" }",
+  "Scopes": [],
+  "AmtUseTls": false,
+  "AmtIgnoreCertErrors": true,
+  "PingTimeoutMs": 600,
+  "TcpProbeWhenNoPing": true
+}

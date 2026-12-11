@@ -1,0 +1,36 @@
+# I keep everything personal out of git, the app writes it to %LOCALAPPDATA%\Katso anyway
+settings.json
+prefs.json
+library.json
+*.log
+katso.config.local.json
+
+# packaged builds and scratch files
+*.zip
+*.7z
+*.bundle
+*.new
+*.tmp
+*.bak
+
+# anything that smells like a secret
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.kdbx
+*credential*
+*secret*
+id_rsa*
+id_ed25519*
+
+# editor and Windows clutter
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
