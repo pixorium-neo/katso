@@ -246,6 +246,7 @@ $Styles = @'
 </Style>
 
 <Style TargetType="CheckBox">
+  <Setter Property="Foreground" Value="{DynamicResource K_Text}"/>
   <Setter Property="Template">
     <Setter.Value>
       <ControlTemplate TargetType="CheckBox">
@@ -268,6 +269,7 @@ $Styles = @'
 </Style>
 
 <Style TargetType="GroupBox">
+  <Setter Property="Foreground" Value="{DynamicResource K_Text}"/>
   <Setter Property="Margin" Value="0,0,0,6"/>
   <Setter Property="Template">
     <Setter.Value>
@@ -287,6 +289,7 @@ $Styles = @'
 </Style>
 
 <Style TargetType="TabControl">
+  <Setter Property="Foreground" Value="{DynamicResource K_Text}"/>
   <Setter Property="Template">
     <Setter.Value>
       <ControlTemplate TargetType="TabControl">
@@ -307,6 +310,8 @@ $Styles = @'
 </Style>
 
 <Style TargetType="TabItem">
+  <!-- I set the text colour on every container because the built-in Windows theme styles still paint it black underneath mine -->
+  <Setter Property="Foreground" Value="{DynamicResource K_Text}"/>
   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
   <Setter Property="Template">
     <Setter.Value>
@@ -463,6 +468,10 @@ function Set-KatsoTheme($Win, [string]$Name = $script:ThemeName) {
     # I set the selection colours from code because declaring these in XAML is what crashed Windows PowerShell before
     $Win.Resources[[Windows.SystemColors]::HighlightBrushKey] = [Windows.Media.Brush](New-KatsoBrush $t.Accent)
     $Win.Resources[[Windows.SystemColors]::HighlightTextBrushKey] = [Windows.Media.Brush](New-KatsoBrush $t.AccentText)
+    # anything still using Windows' default text colour gets the theme one, so nothing ends up black in dark mode
+    $Win.Resources[[Windows.SystemColors]::ControlTextBrushKey] = [Windows.Media.Brush](New-KatsoBrush $t.Text)
+    $Win.Resources[[Windows.SystemColors]::WindowTextBrushKey] = [Windows.Media.Brush](New-KatsoBrush $t.Text)
+    $Win.Resources[[Windows.SystemColors]::GrayTextBrushKey] = [Windows.Media.Brush](New-KatsoBrush $t.Muted)
     # the old-school checkerboard behind scrollbars, built in code so it can follow the theme
     $g = New-Object Windows.Media.DrawingGroup
     $g.Children.Add([Windows.Media.GeometryDrawing]::new((New-KatsoBrush $t.Face), $null, [Windows.Media.Geometry]::Parse('M0,0 L2,0 L2,2 L0,2 Z')))
