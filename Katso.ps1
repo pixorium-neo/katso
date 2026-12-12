@@ -449,17 +449,20 @@ $script:ThemeName = Get-KatsoPref -Name 'Theme' -Default 'Light'
 if (-not $script:Themes.ContainsKey($script:ThemeName)) { $script:ThemeName = 'Light' }
 
 function New-KatsoBrush([string]$Hex) {
-    $b = New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($Hex))
+    # I use ::new here and not New-Object, New-Object hands back a PSObject wrapper that WPF can't use as a brush
+    $b = [Windows.Media.SolidColorBrush]::new([Windows.Media.Color][Windows.Media.ColorConverter]::ConvertFromString($Hex))
     $b.Freeze()
     return $b
 }
 
 function Set-KatsoTheme($Win, [string]$Name = $script:ThemeName) {
     $t = $script:Themes[$Name]
-    foreach ($k in $t.Keys) { $Win.Resources["K_$k"] = New-KatsoBrush $t[$k] }
+    # I cast to Brush on the way in because a brush coming out of a function is wrapped in a PSObject,
+    # and WPF then only sees its text like #FF8B5E3C and refuses it as a Background
+    foreach ($k in $t.Keys) { $Win.Resources["K_$k"] = [Windows.Media.Brush](New-KatsoBrush $t[$k]) }
     # I set the selection colours from code because declaring these in XAML is what crashed Windows PowerShell before
-    $Win.Resources[[Windows.SystemColors]::HighlightBrushKey] = New-KatsoBrush $t.Accent
-    $Win.Resources[[Windows.SystemColors]::HighlightTextBrushKey] = New-KatsoBrush $t.AccentText
+    $Win.Resources[[Windows.SystemColors]::HighlightBrushKey] = [Windows.Media.Brush](New-KatsoBrush $t.Accent)
+    $Win.Resources[[Windows.SystemColors]::HighlightTextBrushKey] = [Windows.Media.Brush](New-KatsoBrush $t.AccentText)
     # the old-school checkerboard behind scrollbars, built in code so it can follow the theme
     $g = New-Object Windows.Media.DrawingGroup
     $g.Children.Add([Windows.Media.GeometryDrawing]::new((New-KatsoBrush $t.Face), $null, [Windows.Media.Geometry]::Parse('M0,0 L2,0 L2,2 L0,2 Z')))
@@ -467,7 +470,7 @@ function Set-KatsoTheme($Win, [string]$Name = $script:ThemeName) {
     $d = [Windows.Media.DrawingBrush]::new($g)
     $d.TileMode = 'Tile'; $d.Viewport = [Windows.Rect]::new(0, 0, 2, 2); $d.ViewportUnits = 'Absolute'
     $d.Freeze()
-    $Win.Resources['Dither'] = $d
+    $Win.Resources['Dither'] = [Windows.Media.Brush]$d
 }
 
 function New-Win95Window {
